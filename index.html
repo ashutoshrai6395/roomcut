@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoomCut — Voiceover pause editor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f9;color:#182138;font:16px/1.5 system-ui,sans-serif}header{background:white;border-bottom:1px solid #dde1eb}
+nav,main{width:min(1080px,92%);margin:auto}nav,.row,.actions,.brand,.transport,footer{display:flex;align-items:center;gap:12px}nav,.row,footer{justify-content:space-between}nav{height:72px}.brand{font-size:23px;font-weight:760;letter-spacing:-1px}.logo{width:36px;height:36px;color:white;background:#5742e7;border-radius:11px;padding:6px}
+a{color:#4535bf;text-decoration:none;font-weight:600;font-size:14px}a:hover{text-decoration:underline}h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,42px);letter-spacing:-.05em}h2{font-size:20px;letter-spacing:-.6px}p,small,footer{color:#59647a}small,footer{font-size:14px}.hero{margin:34px 0 24px;flex-wrap:wrap}
+button,select,.upload{font:600 14px system-ui;color:inherit;background:white;border:1px solid #d6dae5;border-radius:10px;padding:11px 16px;cursor:pointer}button:hover,.upload:hover{filter:brightness(.94)}button:disabled{opacity:.5;cursor:default}.primary{background:#5742e7;color:white;border-color:transparent}.upload{display:flex;align-items:center;gap:8px}
+svg{width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+section,aside{background:white;border:1px solid #dfe3ec;border-radius:18px;padding:24px;min-width:0}.deck{background:#161931;color:white;border:0;padding:24px 28px}.deck small{color:#bac1dd}.filename{font-weight:620;overflow-wrap:anywhere}.badge{color:#96f1c5;background:#213e42;padding:5px 11px;border-radius:7px;font-size:14px;white-space:nowrap}
+canvas{display:block;width:100%;height:148px;cursor:crosshair;margin:15px 0} .switch{background:#282d48;border-radius:10px;padding:4px;display:flex}.switch button{border:0;background:transparent;color:#c6cce3;padding:8px 15px;border-radius:7px}.switch .active{color:#201d42;background:white}
+#play{border:0;border-radius:50%;width:46px;height:46px;background:#b9adff;color:#171837;padding:0;font-size:19px}.transport{font:15px monospace}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;margin-top:20px}.item{border-top:1px solid #e7e9f0;padding:14px 0}.item:last-child{padding-bottom:0}.item button{padding:9px 11px}.item b{font:600 15px monospace}.item small{display:block;margin-top:3px}.item label{font-size:14px;cursor:pointer}input{accent-color:#5b47e8}input[type=checkbox]{width:17px;height:17px;vertical-align:middle}input[type=range]{width:100%;margin:12px 0 18px}aside label{font-size:14px;font-weight:550}output{font:600 14px monospace;color:#5742e7}#save{width:100%;font-size:16px}#message{margin:7px 0 18px;font-size:14px}footer{margin:20px 0 32px;flex-wrap:wrap}#error{color:#a42528;margin-bottom:10px}#list{max-height:340px;overflow:auto}.quiet{font-weight:500;color:#59647a;font-size:14px}#sample{padding:0;border:0;color:#5742e7;background:none}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.hero{margin:20px 0}.deck,section,aside{padding:17px}.transport{font-size:13px;gap:7px}.switch button{padding:8px}.item .actions{gap:6px}.item button{padding:8px}.deck>.row{flex-wrap:wrap}canvas{height:115px}nav{height:60px}.brand{font-size:20px}.actions{gap:8px}}
+
+#record{color:#a92a41;display:flex;align-items:center;gap:7px}
+#record:before{content:"";width:10px;height:10px;border-radius:50%;background:#d53852}
+#record.live:before{border-radius:2px}
+.hero .actions,.fit,.presets{flex-wrap:wrap}
+.fit{margin-top:18px;padding:16px 22px;display:flex;gap:12px;align-items:center}
+.fit h2{margin-right:auto;font-size:18px}
+.presets,#custom{display:flex;gap:6px;align-items:center}
+.fit button{padding:8px 12px}
+.fit button[aria-pressed=true]{background:#edeaff;color:#4936c8;border-color:#a69bf8}
+#seconds{font:16px system-ui;width:84px;padding:7px;border:1px solid #b4bfd2;border-radius:8px}
+#result{width:100%;font-size:14px;color:#414f68}
+#result.warn{color:#924111}
+#micStatus{color:#a92a41}
+#micStatus:not(:empty),#take:not([hidden]){display:inline-block;margin:0 10px 13px 0}
+#captureNotice{font-size:14px}
+@media(max-width:500px){.fit{padding:14px}.hero .actions button{font-size:13px;padding:10px}.hero .actions #sample{padding:4px 0}section,aside{padding:15px}.item b{font-size:13px}.item small{font-size:12px}.deck>.row{gap:8px}.presets button{padding:8px 10px}.item{flex-wrap:wrap}}
+
+#fillers{margin-top:16px;padding:18px 22px}
+#fillers .row,#range{flex-wrap:wrap}
+#fillers p{font-size:14px;margin:6px 0}
+#sounds{max-height:230px;overflow:auto}
+#range{display:flex;gap:10px;align-items:end;margin-top:12px}
+#range label{font-size:14px}
+#range input{display:block;width:106px;padding:9px;border:1px solid #bac4d6;border-radius:8px;font:16px system-ui}
+#sounds button,#demoSound{padding:8px 12px}
+#sounds .item{padding:9px 0}
+#rangeError{color:#a42528}
+</style>
+<header><nav><div class="brand"><svg class="logo" viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-15v10m4-7v4" stroke-width="2.6"/></svg>RoomCut</div><a href="guide.html">Project notes &amp; code</a></nav></header>
+<main>
+<div class="row hero"><div><h1>Voiceover editor</h1><p>Shorten long pauses without speeding up your voice.</p></div>
+<div class="actions"><button id="sample">Load sample</button><button id="record">Record</button><button class="primary upload" id="open"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Import audio</button><input hidden type="file" id="file" accept="audio/*"></div></div>
+<p role="alert" id="error"></p>
+<span role="status" id="micStatus"></span><a id="take" hidden>Download original recording</a>
+<div id="studio"><section class="deck"><div class="row"><div><div class="filename" id="name">Loading sample…</div><small id="length"></small></div><span class="badge" id="saved"></span></div>
+<canvas id="wave" tabindex="0" aria-label="Seek audio with left and right keys"></canvas>
+<div class="row"><div class="transport"><button id="play" aria-label="Play" disabled>▶</button><span id="time"></span></div><div class="switch"><button id="original" class="active">Original</button><button id="edited">Edited</button></div></div>
+</section>
+<section class="fit">
+<h2>Target duration</h2>
+<div class="presets"><button data-limit="0" aria-pressed="true">Off</button><button data-limit="10">10 s</button><button data-limit="30">30 s</button><button data-limit="45">45 s</button><button data-limit="60">60 s</button></div>
+<form id="custom"><input id="seconds" type="number" min="0.01" step="0.01" max="300" required placeholder="Sec" aria-label="Custom duration in seconds"><button class="primary">Fit</button></form>
+<p role="status" id="result">Try 10 s on the sample. Only detected pauses will change.</p></section>
+<section id="fillers">
+<div class="row"><h2>Review filler sounds</h2><button id="demoSound">Load “umm” example</button></div>
+<p>Short sounds can be “ah”, “umm” or real words. Listen before removing. Times refer to the original recording.</p>
+<p id="soundStatus" role="status"></p><div id="sounds"></div>
+<details id="manual"><summary style="cursor:pointer;color:#4936c8;margin-top:12px">Select a sound manually</summary>
+<form id="range"><label>Start (sec)<input id="from" type="number" min="0" step="any" required></label>
+<label>End (sec)<input id="to" type="number" min="0" step="any" required></label>
+<button type="button" id="preview">Listen</button><button class="primary">Remove selection</button></form>
+<p id="rangeError" role="alert"></p></details></section>
+<div class="grid"><section><div class="row"><h2>Review pauses</h2><small id="count"></small></div><p id="message">Select Keep to preserve a dramatic pause.</p><div id="list"></div></section>
+<aside><h2 style="margin-bottom:18px">Pause settings</h2>
+<label class="row" for="min">Find pauses at least <output id="minVal"></output></label><input id="min" type="range" min="500" max="2500" step="50" value="650">
+<label class="row" for="pad"><span id="padLabel">Shorten each to</span> <output id="padVal"></output></label><input id="pad" type="range" min="100" max="450" step="10" value="300">
+<label class="row" for="db">Silence threshold <output id="dbVal"></output></label><input id="db" type="range" min="-60" max="-20" value="-40">
+<button class="primary" id="save" disabled>Export edited WAV</button></aside></div>
+</div><footer><span>Audio stays on this device · Mono or stereo · Up to 5 minutes</span><a href="code.html">Browse source</a><a href="source.zip" download>Download source (.zip)</a></footer></main>
+<script src="audio.js"></script><script src="recorder.js"></script><script src="app.js"></script></html>

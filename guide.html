@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoomCut | Project notes</title>
+<style>body{font:17px/1.6 system-ui;color:#27334b;margin:40px auto;padding:0 6%;max-width:720px}a{color:#503dd4;font-weight:650}nav{display:flex;justify-content:space-between}h1,h2{letter-spacing:-.04em;line-height:1.2;color:#171b35}h2{font-size:21px;margin:28px 0 6px}p{margin:6px 0}section{background:#f1f0ff;padding:16px 20px;border-radius:15px;margin:24px 0}summary{cursor:pointer;font-weight:650}code{overflow-wrap:anywhere}</style>
+<nav><a href="./">Open RoomCut</a><a href="source.zip" download>Download source</a></nav>
+<h1>RoomCut · Option 3</h1>
+<p>I make Hindi storytelling videos. Sometimes a pause is dead air. Sometimes it’s the moment before a reveal. I chose a waveform editor over a voice or avatar agent because I want to hear the difference and decide which pauses stay.</p>
+<section><strong>Try the last pause</strong><p>Play the sample in Original and Edited. Listen for the silence before “Then a light flashed back.” Check Keep on the last row and listen again. The edit still saves about two seconds. Select 10 s and see why the protected pause puts this target out of reach. Uncheck Keep to fit exactly. Export the WAV to use it in a video editor.</p></section>
+<h2>What went wrong</h2>
+<p>The default edit shortened the suspense before the last line along with the other gaps. Volume alone can’t tell why a narrator stopped. Each pause now has a preview and a Keep control. Changing the threshold also used to clear those choices. RoomCut now carries them over when detected pauses overlap.</p>
+<p>A voiced “umm” broke a pause into two short gaps that the silence detector missed. RoomCut flags sounds lasting 80 ms to 950 ms with at least 180 ms of quiet on either side. Listen before removing one. Use original timestamps for a sound attached to a word. Undo restores a selection. Manual cuts take priority over overlapping pause edits and count toward the time target.</p><h2>Testing</h2>
+<p>Chrome playback and the timing change were checked with a synthetic narration. Automated tests cover silence, stereo speech, preserved pauses, sample counts, WAV size, 144 timing cases and simulated microphone events. A live microphone still needs a device check. Independent listener feedback is still pending.</p>
+<h2>One more week</h2>
+<p>I’d try noisy phone recordings with other creators, estimate the noise floor per take, and let editors export time markers for Kdenlive. I left out transcription and automatic filler deletion because a quiet sound could still be part of a word.</p>
+<h2>Tools and AI</h2>
+<p>OpenAI Codex generated the implementation, tests and documentation from the assignment and my editing workflow. The app uses JavaScript, Canvas and Web Audio. Python and FFmpeg Flite produced the sample. No model, prompt, API key or server processes recordings.</p>
+<h2>Fitting a Short</h2>
+<p>Record a take or import a file, then choose a preset or enter seconds. RoomCut divides the required cut among unprotected gaps based on how much each can spare. If the minimum pause or a protected gap makes the target impossible, the editor shows the excess. A take below the limit stays intact. Turn the target off to use fixed pauses.</p>
+<p>Record asks for microphone access. Stop recording opens the take for editing. Save the original before recording again or leaving. The timer stops at 4:55 to leave room for encoder padding. If the browser blocks the mic, import a local file.</p>
+<p><a href="code.html">Browse code and tests</a> · <a href="source.zip" download>Download the complete project</a></p>
+<hr><details open><summary>How to run and change it</summary>
+<p>Unzip the <a href="source.zip">source folder</a>, run <code>python -m http.server 8000</code> in it, then open <code>http://localhost:8000</code>. Run <code>node test.cjs</code> for tests.</p>
+<p><a href="index.html">index.html</a> holds the controls and defaults. <a href="audio.js">audio.js</a> compares mean square energy in 10 ms windows on each channel to a −40 dB threshold. Interior gaps of at least 650 ms shrink to 300 ms, retaining audio on both sides with 5 ms fades at each join. <a href="app.js">app.js</a> maps original timestamps to edited playback and exports 16-bit PCM at the browser audio context’s sample rate.</p>
+<p>Use a dry vocal track under 60 MB and up to five minutes. Music can mask pauses and whispers can fall below the threshold. Lower it for soft speech. Larger files put pressure on device memory. At 1,000 users I’d cache static assets and move analysis off the main thread. Audio processing already runs independently on each device.</p></details></html>
